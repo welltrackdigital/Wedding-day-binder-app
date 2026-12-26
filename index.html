@@ -868,6 +868,39 @@ body[data-theme="sage"].night .sheet{background:#F6F3EA;color:#302E2C}
 @media(max-width:760px){body[data-theme="sage"] .hero-photo,body[data-theme="sage"] .page-head img{border-left:0;border-bottom:1px solid #CCC0B0}}
 
 
+/* ===== v12 mobile fix (26 Dec 2026): Vendors stack, Floor Plan fits, Print tables scroll ===== */
+@media(max-width:760px){
+  .vendor-row{flex-wrap:wrap;align-items:flex-start;row-gap:10px}
+  .vendor-row .time{order:1;min-width:0}
+  .vendor-row .grow{order:2;flex:1 1 120px;min-width:0}
+  .vendor-row .x{order:3;margin-left:auto}
+  .vendor-row .money{order:4;flex:1 1 100%;text-align:left;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .vendor-row .money small{display:inline}
+  .vendor-row .call{order:5;flex:1 1 0;text-align:center;padding:10px 12px}
+  .vendor-row [data-paid]{order:6;flex:1 1 0;padding:10px 12px}
+  .vendor-row .t,.vendor-row .s{overflow-wrap:break-word}
+  .floor-wrap{grid-template-columns:minmax(0,1fr);max-width:100%}
+  .floor-wrap>*{min-width:0;max-width:100%}
+  .palette{padding:16px}
+  .palette p{max-width:100%}
+  .pal-btn{max-width:100%;white-space:normal;overflow-wrap:break-word}
+  .floor-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-width:100%}
+  .floor-grid .cell{min-width:0;min-height:36px;overflow:hidden;overflow-wrap:anywhere;padding:2px;font-size:9px;line-height:1.15}
+  div:has(>.toggle){display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  div:has(>.toggle) .btn{margin-left:0!important}
+  .toggle{max-width:100%}
+  .toggle button{padding:8px 14px}
+  .sheet{max-width:100%;padding:24px 16px}
+  .sheet h2{font-size:25px;overflow-wrap:break-word}
+  .sheet-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px 6px}
+  .sheet-scroll table{min-width:540px}
+  .sheet td,.sheet th{padding:7px 8px}
+}
+@media print{
+  .sheet-scroll{overflow:visible!important;margin:0;padding:0}
+  .sheet-scroll table{min-width:0!important;width:100%}
+}
+
 /* ===== DEMO layer (launch-v1) ===== */
 .demo-banner{position:sticky;z-index:55;background:linear-gradient(120deg,#3A3B28,#4A4B33);
   color:#EEEADF;border-bottom:2px solid #CCC0B0;padding:9px 16px;
@@ -935,14 +968,14 @@ nav.tabs button{padding:9px 10px}
   <span class="demo-pill">DEMO</span>
   <span class="demo-msg">You&rsquo;re using the free demo &mdash; try every feature with up to 5 entries</span>
   <span class="demo-count"><span id="demo-count-text">0/5</span><span class="demo-track"><span class="demo-fill" id="demo-fill" style="display:block"></span></span></span>
-  <a class="demo-cta" id="demo-cta" href="#" target="_blank" rel="noopener">Get the full version on Etsy</a>
+  <a class="demo-cta" id="demo-cta" href="https://www.etsy.com/listing/4648779068/wedding-day-binder-app-day-of" target="_blank" rel="noopener">Get the full version on Etsy</a>
 </div>
 <div class="demo-lock" id="demo-lock" role="dialog" aria-modal="true" aria-labelledby="demo-lock-title">
   <div class="demo-lock-card">
     <span class="demo-pill">DEMO</span>
     <h2 id="demo-lock-title">You&rsquo;ve tried your 5 demo entries</h2>
     <p>The full Wedding Day Binder App keeps going &mdash; unlimited entries, backup file, printable coordinator binder, and your own blank binder. One payment, no account, no subscription.</p>
-    <a class="demo-cta" id="demo-lock-cta" href="#" target="_blank" rel="noopener">Get the full version on Etsy</a>
+    <a class="demo-cta" id="demo-lock-cta" href="https://www.etsy.com/listing/4648779068/wedding-day-binder-app-day-of" target="_blank" rel="noopener">Get the full version on Etsy</a>
     <button class="demo-keep" id="demo-keep" type="button">Keep looking around the demo</button>
   </div>
 </div>
@@ -1241,7 +1274,7 @@ function vVendors(){
     "Tap to call, see who arrives when, and know exactly what cash to put in each envelope.",
     [S.vendors.length+" vendors",money(vt.bal)+" balances due",money(vt.tip)+" in tip envelopes"]);
   h+='<div class="card">'+(S.vendors.length?S.vendors.map(function(v){
-    return '<div class="row" data-search="'+esc((v.name+" "+v.role+" "+v.contact).toLowerCase())+'">'
+    return '<div class="row vendor-row" data-search="'+esc((v.name+" "+v.role+" "+v.contact).toLowerCase())+'">'
       +'<span class="time">'+esc(v.arrival||"—")+'</span>'
       +'<div class="grow"><div class="t">'+esc(v.name)+' <span class="chip">'+esc(v.role)+'</span>'+(v.paid?' <span class="chip gold">Paid</span>':"")+'</div>'
       +'<div class="s">'+esc(v.contact)+(v.setup?" · "+esc(v.setup):"")+'</div></div>'
@@ -1431,23 +1464,23 @@ function sheetHTML(){
   var vt=vendorTotals();
   var h='<div class="sheet"><h2>'+esc(S.couple)+'</h2><div class="sheet-sub">Wedding Day Binder · '+prettyDate()+' · '+esc(S.venue||"")+'</div>'
     +'<div class="sheet-sub">Ceremony '+fmtTime(ceremonyMins())+' · Sunset '+fmtTime((function(p){return (+p[0])*60+(+p[1]||0)})(S.sunset.split(':')))+' · Coordinator: '+esc(S.coordinator||"—")+'</div><div class="rule"></div>';
-  h+='<h3>Timeline</h3><table><tr><th>Time</th><th>Phase</th><th>What</th><th>Who</th><th>Where</th></tr>'
+  h+='<h3>Timeline</h3><div class="sheet-scroll"><table><tr><th>Time</th><th>Phase</th><th>What</th><th>Who</th><th>Where</th></tr>'
     +S.timeline.slice().sort(function(a,b){return a.off-b.off}).map(function(e){
-      return '<tr><td>'+eventTime(e)+'</td><td>'+esc(e.phase)+'</td><td>'+esc(e.title)+'</td><td>'+esc(e.who)+'</td><td>'+esc(e.where)+'</td></tr>'}).join("")+'</table>';
-  h+='<h3>Vendors — call list & envelopes</h3><table><tr><th>Arrival</th><th>Vendor</th><th>Contact</th><th>Phone</th><th>Envelope</th></tr>'
+      return '<tr><td>'+eventTime(e)+'</td><td>'+esc(e.phase)+'</td><td>'+esc(e.title)+'</td><td>'+esc(e.who)+'</td><td>'+esc(e.where)+'</td></tr>'}).join("")+'</table></div>';
+  h+='<h3>Vendors — call list & envelopes</h3><div class="sheet-scroll"><table><tr><th>Arrival</th><th>Vendor</th><th>Contact</th><th>Phone</th><th>Envelope</th></tr>'
     +S.vendors.map(function(v){return '<tr><td>'+esc(v.arrival)+'</td><td>'+esc(v.name)+" ("+esc(v.role)+')</td><td>'+esc(v.contact)+'</td><td>'+esc(v.phone)+'</td><td>'+(v.paid?"Paid":money((+v.balance||0)+(+v.tip||0)))+'</td></tr>'}).join("")
-    +'<tr><td></td><td><b>Total cash needed</b></td><td></td><td></td><td><b>'+money(vt.total)+'</b></td></tr></table>';
-  h+='<h3>Wedding party — who to call</h3><table><tr><th>Name</th><th>Role</th><th>Phone</th><th>Job</th></tr>'
-    +S.party.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td>'+esc(p.role)+'</td><td>'+esc(p.phone)+'</td><td>'+esc(p.note||"")+'</td></tr>'}).join("")+'</table>';
-  h+='<h3>Order of events</h3><table><tr><th>Section</th><th>Moment</th><th>Who</th><th>Song</th></tr>'
-    +S.order.map(function(o){return '<tr><td>'+esc(o.section)+'</td><td>'+esc(o.item)+'</td><td>'+esc(o.who)+'</td><td>'+esc(o.song||"")+'</td></tr>'}).join("")+'</table>';
-  h+='<h3>Seating</h3><table><tr><th>Table</th><th>Guests</th></tr>'
-    +S.tables.map(function(t){return '<tr><td>'+esc(t.name)+(t.reserved?" (reserved)":"")+'</td><td>'+t.guests.map(esc).join(", ")+'</td></tr>'}).join("")+'</table>';
+    +'<tr><td></td><td><b>Total cash needed</b></td><td></td><td></td><td><b>'+money(vt.total)+'</b></td></tr></table></div>';
+  h+='<h3>Wedding party — who to call</h3><div class="sheet-scroll"><table><tr><th>Name</th><th>Role</th><th>Phone</th><th>Job</th></tr>'
+    +S.party.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td>'+esc(p.role)+'</td><td>'+esc(p.phone)+'</td><td>'+esc(p.note||"")+'</td></tr>'}).join("")+'</table></div>';
+  h+='<h3>Order of events</h3><div class="sheet-scroll"><table><tr><th>Section</th><th>Moment</th><th>Who</th><th>Song</th></tr>'
+    +S.order.map(function(o){return '<tr><td>'+esc(o.section)+'</td><td>'+esc(o.item)+'</td><td>'+esc(o.who)+'</td><td>'+esc(o.song||"")+'</td></tr>'}).join("")+'</table></div>';
+  h+='<h3>Seating</h3><div class="sheet-scroll"><table><tr><th>Table</th><th>Guests</th></tr>'
+    +S.tables.map(function(t){return '<tr><td>'+esc(t.name)+(t.reserved?" (reserved)":"")+'</td><td>'+t.guests.map(esc).join(", ")+'</td></tr>'}).join("")+'</table></div>';
   ["ceremony","reception"].forEach(function(mode){
     var map=S.floor[mode]||{};
-    h+='<h3>Floor plan — '+mode+'</h3><table>';
+    h+='<h3>Floor plan — '+mode+'</h3><div class="sheet-scroll"><table>';
     for(var r=0;r<8;r++){h+='<tr>';for(var c=0;c<12;c++){var v=map[r+"-"+c]||"";h+='<td style="border:1px solid #E4DCC8;font-size:9.5px;text-align:center;padding:5px 2px;'+(v?"background:#EDF3E8;font-weight:700":"")+'">'+esc(v)+'</td>'}h+='</tr>'}
-    h+='</table>';
+    h+='</table></div>';
   });
   h+='<h3>Setup & decor guide</h3>'+S.setup.map(function(a){
     return '<p style="margin:12px 0 6px"><b>'+esc(a.area)+'</b>'+(a.instr?' — '+esc(a.instr):"")+'</p>'
@@ -1457,8 +1490,8 @@ function sheetHTML(){
     return '<p style="margin:12px 0 6px"><b>'+esc(g.group)+'</b></p>'
       +g.items.map(function(i){return '<div style="font-size:13px;padding:3px 0"><span class="tickbox"></span>'+esc(i.t)+'</div>'}).join("");
   }).join("");
-  h+='<h3>Music cues</h3><table><tr><th>Moment</th><th>Song</th><th>Note</th></tr>'
-    +S.music.map(function(m){return '<tr><td>'+esc(m.moment)+'</td><td>'+esc(m.song)+'</td><td>'+esc(m.note||"")+'</td></tr>'}).join("")+'</table>'
+  h+='<h3>Music cues</h3><div class="sheet-scroll"><table><tr><th>Moment</th><th>Song</th><th>Note</th></tr>'
+    +S.music.map(function(m){return '<tr><td>'+esc(m.moment)+'</td><td>'+esc(m.song)+'</td><td>'+esc(m.note||"")+'</td></tr>'}).join("")+'</table></div>'
     +(S.doNotPlay.length?'<p style="margin-top:10px;font-size:13px"><b>Do not play:</b> '+S.doNotPlay.map(esc).join(" · ")+'</p>':"");
   h+='<div class="rule" style="margin-top:30px"></div><div class="sheet-sub">Made with the Wedding Day Binder App · WellTrack Digital</div></div>';
   return h;
